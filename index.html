@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Estoque da Biblioteca{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column gap-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div>
+            <h1 class="mb-1">Acervo da Biblioteca</h1>
+            <p class="text-muted mb-0">Visualize o inventário completo de livros e gerencie reposições de forma eficiente.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" href="{{ url_for('adicionar') }}">Cadastrar novo livro</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('leitores') }}">Leitores</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card summary-card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-2">Total de livros</h6>
+                    <h3 class="mb-0">{{ total_livros }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card summary-card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-2">Unidades em estoque</h6>
+                    <h3 class="mb-0">{{ total_estoque }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card summary-card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-2">Sem estoque</h6>
+                    <h3 class="mb-0">{{ sem_estoque }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form class="row g-2 align-items-center mb-4" method="get">
+        <div class="col-md-10">
+            <input type="search" class="form-control" name="busca" placeholder="Buscar por título ou autor" value="{{ busca or '' }}">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        </div>
+    </form>
+
+    {% if livros %}
+        <div class="table-responsive shadow-sm bg-white rounded border">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Ano</th>
+                                <th>Categoria</th>
+                        <th>Preço</th>
+                        <th>Estoque</th>
+                        <th>QR Code</th>
+                        <th>Pedido</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for livro in livros %}
+                        <tr>
+                            <td>{{ livro["id"] }}</td>
+                            <td>
+                                <strong>{{ livro["titulo"] }}</strong>
+                                <div class="text-muted small mt-1">QR: {{ livro['codigo_qr'] or 'N/A' }}</div>
+                            </td>
+                            <td>{{ livro["autor"] }}</td>
+                            <td>{{ livro["ano"] or '-' }}</td>
+                            <td>{{ livro["categoria"] or '-' }}</td>
+                            <td>R$ {{ "%.2f"|format(livro["preco"]) }}</td>
+                            <td>
+                                {% if livro["estoque"] > 3 %}
+                                    <span class="badge bg-success">{{ livro["estoque"] }} disponíveis</span>
+                                {% elif livro["estoque"] > 0 %}
+                                    <span class="badge bg-warning text-dark">{{ livro["estoque"] }} em alerta</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Sem estoque</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column align-items-center gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-qr="{{ url_for('livro_qr', id=livro['id']) }}" data-codigo="{{ livro['codigo_qr'] or '' }}" data-titulo="{{ livro['titulo']|e }}" onclick="abrirQrModal(this)">Abrir QR Code</button>
+                                </div>
+                            </td>
+                            <td>
+                                {% if livro["pedido"] %}
+                                    {{ livro["pedido"] }}
+                                {% else %}
+                                    <span class="text-muted">Sem pedido</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-sm btn-warning" href="{{ url_for('repor_estoque', id=livro['id']) }}">Repor</a>
+                                <a class="btn btn-sm btn-secondary" href="{{ url_for('editar', id=livro['id']) }}">Editar</a>
+                                <a class="btn btn-sm btn-danger" href="#" onclick="return abrirModalExclusao('{{ url_for('excluir', id=livro['id']) }}', 'Tem certeza que deseja excluir este livro?')">Excluir</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="p-5 bg-white rounded shadow-sm text-center">
+            <h2>Nenhum livro cadastrado ainda</h2>
+            <p class="text-muted">Comece cadastrando o primeiro livro da biblioteca.</p>
+            <a class="btn btn-primary" href="{{ url_for('adicionar') }}">Cadastrar primeiro livro</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

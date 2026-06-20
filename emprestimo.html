@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Empréstimo{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width: 700px;">
+    <div class="card-body">
+        <h1 class="card-title">Registrar Empréstimo</h1>
+        <p class="text-muted mb-4">Selecione o leitor, o livro e defina a data de retorno.</p>
+
+        {% if leitores and livros %}
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="leitor_id" class="form-label">Leitor</label>
+                    <select id="leitor_id" name="leitor_id" class="form-select" required>
+                        {% for leitor in leitores %}
+                            <option value="{{ leitor['id'] }}" {% if selected_leitor and selected_leitor|int == leitor['id'] %}selected{% endif %}>{{ leitor['nome'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="livro_id" class="form-label">Livro disponível</label>
+                    <select id="livro_id" name="livro_id" class="form-select" required>
+                        {% for livro in livros %}
+                            <option value="{{ livro['id'] }}" {% if selected_livro and selected_livro|int == livro['id'] %}selected{% endif %}>{{ livro['titulo'] }} | Estoque: {{ livro['estoque'] }} | R$ {{ "%.2f"|format(livro['preco']) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="data_validade" class="form-label">Data de validade do empréstimo</label>
+                    <input type="date" class="form-control" id="data_validade" name="data_validade" required>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Registrar empréstimo</button>
+                    <a class="btn btn-outline-secondary" href="{{ url_for('leitores') }}">Voltar para leitores</a>
+                </div>
+            </form>
+        {% else %}
+            <div class="p-5 bg-white rounded text-center">
+                <h2>Não é possível registrar empréstimo</h2>
+                <p class="text-muted">É necessário ter pelo menos um leitor cadastrado e um livro com estoque disponível.</p>
+                <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+                    <a class="btn btn-primary" href="{{ url_for('adicionar_leitor') }}">Cadastrar leitor</a>
+                    <a class="btn btn-secondary" href="{{ url_for('adicionar') }}">Cadastrar livro</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
